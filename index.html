@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f8fc">
+<title>וורדעל — Wordle בעברית</title>
+<style>
+:root{--bg:#f7f8fc;--panel:#fff;--text:#172033;--muted:#687386;--line:#d9deea;--key:#e7eaf1;--green:#438d68;--yellow:#c49a32;--gray:#7b8494;--accent:#5266d5;--shadow:0 8px 28px #18213b12}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Noto Sans Hebrew",sans-serif;min-height:100vh}
+header{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;background:var(--panel);position:sticky;top:0;z-index:2}
+h1{font-size:25px;margin:0}.sub{font-size:12px;color:var(--muted);margin-top:3px;text-align:center}
+.head-actions{position:absolute;left:14px;display:flex;gap:7px}.iconbtn{width:38px;height:38px;border:1px solid var(--line);background:#fff;border-radius:10px;font-size:18px;cursor:pointer}
+main{width:min(520px,95vw);margin:18px auto 30px;display:flex;flex-direction:column;align-items:center;gap:13px}
+.modebar{display:flex;gap:5px;padding:4px;background:#e9ecf4;border-radius:12px}
+.mode{border:0;border-radius:9px;padding:9px 16px;background:transparent;color:var(--muted);font-weight:700;cursor:pointer}
+.mode.active{background:#fff;color:var(--text);box-shadow:0 1px 4px #00000012}
+.info{color:var(--muted);font-size:13px;text-align:center;line-height:1.5;min-height:20px}
+#board{display:grid;grid-template-rows:repeat(6,1fr);gap:6px;width:min(330px,88vw);direction:rtl}
+.row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.tile{aspect-ratio:1;border:2px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;font-size:29px;font-weight:700;border-radius:7px}
+.tile.filled{border-color:#9aa6ba}.tile.correct{background:var(--green);border-color:var(--green);color:#fff}.tile.present{background:var(--yellow);border-color:var(--yellow);color:#fff}.tile.absent{background:var(--gray);border-color:var(--gray);color:#fff}
+#message{min-height:22px;font-weight:700;text-align:center;font-size:14px}
+#keyboard{width:min(490px,98vw);display:flex;flex-direction:column;gap:6px;direction:rtl}
+.keyrow{display:flex;justify-content:center;gap:4px}
+.key{height:46px;min-width:0;flex:1;border:0;border-radius:6px;background:var(--key);color:var(--text);font-size:18px;font-weight:700;cursor:pointer;padding:0 2px;touch-action:manipulation}
+.key.wide{flex:1.6;font-size:13px}.key.correct{background:var(--green);color:#fff}.key.present{background:var(--yellow);color:#fff}.key.absent{background:var(--gray);color:#fff}
+.controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.action{border:0;border-radius:9px;padding:10px 15px;font-size:14px;font-weight:700;cursor:pointer;background:var(--accent);color:#fff}
+.secondary{background:#e7eaf2;color:var(--text)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;color:var(--muted);font-size:11px}
+.legend span{display:flex;align-items:center;gap:5px}.dot{width:12px;height:12px;border-radius:3px;display:inline-block}
+.panel{width:min(420px,94vw);background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 15px;box-shadow:var(--shadow)}
+.panel h2{font-size:15px;margin:0 0 10px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;text-align:center}
+.stat strong{font-size:24px;display:block}.stat small{font-size:10px;color:var(--muted)}
+#distribution{display:flex;flex-direction:column;gap:4px;margin-top:10px}.distrow{display:flex;align-items:center;gap:7px;font-size:12px}.bar{background:#9ba3b2;color:#fff;text-align:left;padding:2px 6px;border-radius:3px;min-width:22px;font-weight:700}.bar.best{background:var(--green)}
+#shareArea{display:none;width:min(420px,94vw);text-align:center}
+#shareText{font-size:12px;line-height:1.8;white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px}
+footer{color:var(--muted);font-size:11px;text-align:center;padding:12px}
+@media(max-width:390px){.tile{font-size:25px}.key{height:42px;font-size:16px}.key.wide{font-size:11px}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>וורדעל 🇮🇱</h1><div class="sub">משחק ניחוש מילים בעברית</div></div>
+ <div class="head-actions">
+  <button class="iconbtn" id="helpBtn" aria-label="הוראות">ⓘ</button>
+  <button class="iconbtn" id="statsBtn" aria-label="סטטיסטיקות">▥</button>
+ </div>
+</header>
+<main>
+ <div class="modebar">
+  <button class="mode active" id="dailyMode">אתגר יומי</button>
+  <button class="mode" id="practiceMode">משחק חופשי</button>
+ </div>
+ <div class="info" id="info">מילת היום · יש לך 6 ניסיונות לנחש מילה בת 5 אותיות</div>
+ <div id="board" aria-label="לוח המשחק"></div>
+ <div id="message" role="status" aria-live="polite"></div>
+ <div id="keyboard" aria-label="מקלדת עברית"></div>
+ <div class="legend">
+  <span><i class="dot" style="background:var(--green)"></i> במקום הנכון</span>
+  <span><i class="dot" style="background:var(--yellow)"></i> קיימת במקום אחר</span>
+  <span><i class="dot" style="background:var(--gray)"></i> לא במילה</span>
+ </div>
+ <div class="controls">
+  <button class="action" id="newGame">משחק חדש</button>
+  <button class="action secondary" id="erase">⌫ מחיקה</button>
+  <button class="action secondary" id="submit">בדיקת ניחוש ↵</button>
+ </div>
+ <section class="panel" id="statsPanel" hidden>
+  <h2>הסטטיסטיקות שלך</h2>
+  <div class="stats">
+   <div class="stat"><strong id="played">0</strong><small>משחקים</small></div>
+   <div class="stat"><strong id="winrate">0%</strong><small>אחוז הצלחה</small></div>
+   <div class="stat"><strong id="streak">0</strong><small>רצף נוכחי</small></div>
+   <div class="stat"><strong id="best">0</strong><small>רצף שיא</small></div>
+  </div>
+  <h2 style="margin-top:14px">התפלגות ניסיונות בניצחונות</h2>
+  <div id="distribution"></div>
+ </section>
+ <section id="shareArea">
+  <h2>תוצאת המשחק</h2>
+  <div id="shareText"></div>
+  <button class="action" id="shareBtn">העתקת תוצאה לשיתוף</button>
+ </section>
+</main>
+<footer>האתגר היומי זהה לכולם בכל יום · ההתקדמות נשמרת במכשיר שלך</footer>
+<script>
+// מאגר מילים בעברית בנות חמש אותיות. אפשר להוסיף מילים למערך.
+const ANSWERS = [
+"אהבה","אדמה","אוויר","אוצר","אולם","אומץ","אורח","אחות","אחדות","אצבע",
+"ארמון","ארוחה","ארצות","ארגון","אריזה","באמת","בגדים","בובות","בחירה","ביטוח",
+"ביצה","ביתך","בלון","ברכה","ברזל","בשורה","גבינה","גדולה","גיבור","גלידה",
+"דבורה","דוגמה","דמות","דלתות","דרכים","הביתה","הגיון","הדפס","הופעה","הצלחה",
+"המשך","הרגל","השקט","זיכרון","זריחה","חברים","חבילה","חגים","חדרים","חולצה",
+"חוכמה","חופים","חיטה","חיפוש","חלום","חלונות","חמישה","חנוכה","חצאית","חרמון",
+"טבעות","טיסה","טלפון","טעות","טעמים","ילדים","ימים","ירקות","ישראל","כדור",
+"כוכב","כוכבים","כיסא","כלבים","כלכלה","כרטיס","כתיבה","לבנה","לימוד","לילה",
+"לימון","לשון","מאכל","מאמן","מבחן","מגילה","מגבת","מגדל","מדינה","מוזיקה",
+"מורה","מזלג","מחברת","מחזור","מחילה","מחשב","מחשבה","מכתב","מלאכה","מלחמה",
+"מנגינה","מסיבה","מספר","מעגל","מערכת","מפגש","מפתח","מצגת","מצווה","מקומות",
+"מרכז","משחק","משפחה","משפט","משקפיים","מתנה","מתכון","נבחר","ניצחון","ניסיון",
+"נמלים","סביבה","סיפור","סליחה","סמיכה","ספרים","עבודה","עוגה","עולם","עזרה",
+"עיניים","עירון","עמוק","עננים","עשייה","פגישה","פירות","פרחים","פרסום","פרטים",
+"צבעים","ציפור","צמחים","קבוצה","קולות","קירות","קיץ","קניות","קריאה","רכבת",
+"רעיון","רשימה","שאלה","שבוע","שולחן","שומר","שוקולד","שיחה","שירים","שכונה",
+"שמחה","שמיכה","שנייה","שקטים","תאריך","תמונה","תלמיד","תפוח","תקווה","תרגיל"
+].filter(w => [...w].length === 5);
+const KEYS=[["ק","ר","א","ט","ו","ן","ם","פ"],["ש","ד","ג","כ","ע","י","ח","ל","ך"],["ף","ז","ס","ב","ה","נ","מ","צ","ת","ץ"]];
+const MAX=6, COLS=5, STORAGE="wordleHebrewStats_v2", DAILY_START= new Date("2026-01-01T00:00:00");
+let mode="daily", answer="", row=0, col=0, finished=false, keyStates={}, guesses=[], gameDate="";
+const $=id=>document.getElementById(id);
+function dateKey(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+function hash(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function dailyWord(){const days=Math.floor((new Date(new Date().toDateString())-DAILY_START)/86400000);return ANSWERS[hash("wordle-hebrew-"+days)%ANSWERS.length]}
+function loadStats(){try{return JSON.parse(localStorage.getItem(STORAGE))||{played:0,wins:0,streak:0,best:0,distribution:[0,0,0,0,0,0],lastDaily:null,solvedDates:[]}}catch{return {played:0,wins:0,streak:0,best:0,distribution:[0,0,0,0,0,0],lastDaily:null,solvedDates:[]}}}
+function saveStats(s){localStorage.setItem(STORAGE,JSON.stringify(s))}
+function buildBoard(){ $("board").innerHTML="";for(let r=0;r<MAX;r++){const line=document.createElement("div");line.className="row";for(let c=0;c<COLS;c++){const tile=document.createElement("div");tile.className="tile";tile.id=`t-${r}-${c}`;line.appendChild(tile)}$("board").appendChild(line)}}
+function makeKey(label,extra,fn){const b=document.createElement("button");b.className="key "+extra;b.textContent=label;b.type="button";b.addEventListener("click",fn);if([...label].length===1&&label!=="⌫")b.dataset.letter=label;return b}
+function buildKeyboard(){const kb=$("keyboard");kb.innerHTML="";KEYS.forEach((letters,i)=>{const line=document.createElement("div");line.className="keyrow";if(i===2)line.appendChild(makeKey("⌫","wide",erase));letters.forEach(ch=>line.appendChild(makeKey(ch,"",()=>addLetter(ch))));if(i===2)line.appendChild(makeKey("בדיקה","wide",submitGuess));kb.appendChild(line)})}
+function setMode(next){mode=next;$("dailyMode").classList.toggle("active",mode==="daily");$("practiceMode").classList.toggle("active",mode==="practice");startGame()}
+function startGame(){
+ row=0;col=0;finished=false;guesses=[];keyStates={};gameDate=dateKey();answer=mode==="daily"?dailyWord():ANSWERS[Math.floor(Math.random()*ANSWERS.length)];
+ buildBoard();buildKeyboard();$("message").textContent="";$("shareArea").style.display="none";
+ $("info").textContent=mode==="daily"?`אתגר יומי · ${gameDate} · מילה בת 5 אותיות`:"מצב אימון · מילה אקראית בת 5 אותיות";
+ if(mode==="daily"){const s=loadStats();if(s.lastDaily===gameDate){$("message").textContent="כבר שיחקת באתגר היומי של היום. אפשר לשחק במצב חופשי!";finished=true;}}
+}
+function addLetter(ch){if(finished||col>=COLS)return;const t=$(`t-${row}-${col}`);t.textContent=ch;t.classList.add("filled");col++;$("message").textContent=""}
+function erase(){if(finished||col===0)return;col--;$(`t-${row}-${col}`).textContent="";$(`t-${row}-${col}`).classList.remove("filled")}
+function evaluate(guess){const out=Array(COLS).fill("absent"),left={};[...answer].forEach((ch,i)=>{if(guess[i]===ch)out[i]="correct";else left[ch]=(left[ch]||0)+1});[...guess].forEach((ch,i)=>{if(out[i]==="correct")return;if(left[ch]>0){out[i]="present";left[ch]--}});return out}
+function submitGuess(){
+ if(finished)return;if(col!==COLS){$("message").textContent="צריך למלא את כל חמש האותיות";return}
+ const guess=Array.from({length:COLS},(_,i)=>$(`t-${row}-${i}`).textContent).join("");const result=evaluate(guess);
+ [...guess].forEach((ch,i)=>{const t=$(`t-${row}-${i}`);t.classList.remove("filled");t.classList.add(result[i]);const old=keyStates[ch];if(old!=="correct"&&(old!=="present"||result[i]==="correct"))keyStates[ch]=result[i]});
+ document.querySelectorAll(".key[data-letter]").forEach(k=>{if(keyStates[k.dataset.letter])k.classList.add(keyStates[k.dataset.letter])});
+ guesses.push({word:guess,result});if(guess===answer){finishGame(true);return}
+ if(row===MAX-1){finishGame(false);return}
+ row++;col=0;$("message").textContent=""; 
+}
+function finishGame(won){
+ finished=true;const attempts=guesses.length;$("message").textContent=won?"כל הכבוד! מצאת את המילה 🎉":`נגמרו הניסיונות. המילה הייתה: ${answer}`;
+ if(mode==="daily"){const s=loadStats();if(s.lastDaily!==gameDate){s.played++;if(won){s.wins++;s.streak++;s.best=Math.max(s.best,s.streak);s.distribution[attempts-1]++}else{s.streak=0}s.lastDaily=gameDate;saveStats(s);}}
+ showShare(won);renderStats();
+}
+function showShare(won){
+ const emoji={correct:"🟩",present:"🟨",absent:"⬛"};const grid=guesses.map(g=>g.result.map(x=>emoji[x]).join("")).join("\n");
+ const heading=mode==="daily"?`וורדעל ${gameDate}`:"וורדעל — משחק חופשי";
+ const score=won?`${guesses.length}/6`:"X/6";
+ const share=`${heading} ${score}\n${grid}\nשחקו גם אתם!`;
+ $("shareText").textContent=share;$("shareArea").style.display="block";
+}
+function renderStats(){const s=loadStats();$("played").textContent=s.played;$("winrate").textContent=s.played?Math.round(s.wins/s.played*100)+"%":"0%";$("streak").textContent=s.streak;$("best").textContent=s.best;
+ const max=Math.max(1,...s.distribution);$("distribution").innerHTML="";s.distribution.forEach((n,i)=>{const line=document.createElement("div");line.className="distrow";const label=document.createElement("span");label.textContent=i+1;label.style.width="12px";const bar=document.createElement("div");bar.className="bar"+(n===max&&n>0?" best":"");bar.style.width=Math.max(22,n/max*100)+"%";bar.textContent=n;line.append(label,bar);$("distribution").appendChild(line)})}
+$("newGame").addEventListener("click",()=>{if(mode==="daily"){setMode("practice")}else startGame()});
+$("dailyMode").addEventListener("click",()=>setMode("daily"));$("practiceMode").addEventListener("click",()=>setMode("practice"));
+$("erase").addEventListener("click",erase);$("submit").addEventListener("click",submitGuess);
+$("statsBtn").addEventListener("click",()=>{$("statsPanel").hidden=!$("statsPanel").hidden;renderStats()});
+$("helpBtn").addEventListener("click",()=>alert("איך משחקים?\n\nמנחשים מילה בת 5 אותיות בתוך 6 ניסיונות.\n🟩 אות נכונה במקום הנכון.\n🟨 האות קיימת במילה, אבל במקום אחר.\n⬛ האות אינה במילה.\n\nהאתגר היומי זהה לכל השחקנים באותו תאריך. מצב משחק חופשי מאפשר לשחק שוב ושוב."));
+$("shareBtn").addEventListener("click",async()=>{const text=$("shareText").textContent;try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);$("shareBtn").textContent="הועתק! ✓"}}catch(e){try{await navigator.clipboard.writeText(text);$("shareBtn").textContent="הועתק! ✓"}catch{$("shareBtn").textContent="לא ניתן להעתיק במכשיר זה"}}});
+document.addEventListener("keydown",e=>{if(e.key==="Backspace"){erase();return}if(e.key==="Enter"){submitGuess();return}if(/^[א-תךםןףץ]$/.test(e.key))addLetter(e.key)});
+renderStats();startGame();
+</script>
+</body>
+</html>
