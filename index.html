@@ -1,164 +1,73 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="he" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f7f8fc">
-<title>וורדעל — Wordle בעברית</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f8fc"><title>וורדעל בעברית</title>
 <style>
-:root{--bg:#f7f8fc;--panel:#fff;--text:#172033;--muted:#687386;--line:#d9deea;--key:#e7eaf1;--green:#438d68;--yellow:#c49a32;--gray:#7b8494;--accent:#5266d5;--shadow:0 8px 28px #18213b12}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Noto Sans Hebrew",sans-serif;min-height:100vh}
-header{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;background:var(--panel);position:sticky;top:0;z-index:2}
-h1{font-size:25px;margin:0}.sub{font-size:12px;color:var(--muted);margin-top:3px;text-align:center}
-.head-actions{position:absolute;left:14px;display:flex;gap:7px}.iconbtn{width:38px;height:38px;border:1px solid var(--line);background:#fff;border-radius:10px;font-size:18px;cursor:pointer}
-main{width:min(520px,95vw);margin:18px auto 30px;display:flex;flex-direction:column;align-items:center;gap:13px}
-.modebar{display:flex;gap:5px;padding:4px;background:#e9ecf4;border-radius:12px}
-.mode{border:0;border-radius:9px;padding:9px 16px;background:transparent;color:var(--muted);font-weight:700;cursor:pointer}
-.mode.active{background:#fff;color:var(--text);box-shadow:0 1px 4px #00000012}
-.info{color:var(--muted);font-size:13px;text-align:center;line-height:1.5;min-height:20px}
-#board{display:grid;grid-template-rows:repeat(6,1fr);gap:6px;width:min(330px,88vw);direction:rtl}
-.row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.tile{aspect-ratio:1;border:2px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;font-size:29px;font-weight:700;border-radius:7px}
-.tile.filled{border-color:#9aa6ba}.tile.correct{background:var(--green);border-color:var(--green);color:#fff}.tile.present{background:var(--yellow);border-color:var(--yellow);color:#fff}.tile.absent{background:var(--gray);border-color:var(--gray);color:#fff}
-#message{min-height:22px;font-weight:700;text-align:center;font-size:14px}
-#keyboard{width:min(490px,98vw);display:flex;flex-direction:column;gap:6px;direction:rtl}
-.keyrow{display:flex;justify-content:center;gap:4px}
-.key{height:46px;min-width:0;flex:1;border:0;border-radius:6px;background:var(--key);color:var(--text);font-size:18px;font-weight:700;cursor:pointer;padding:0 2px;touch-action:manipulation}
-.key.wide{flex:1.6;font-size:13px}.key.correct{background:var(--green);color:#fff}.key.present{background:var(--yellow);color:#fff}.key.absent{background:var(--gray);color:#fff}
-.controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.action{border:0;border-radius:9px;padding:10px 15px;font-size:14px;font-weight:700;cursor:pointer;background:var(--accent);color:#fff}
-.secondary{background:#e7eaf2;color:var(--text)}
-.legend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;color:var(--muted);font-size:11px}
-.legend span{display:flex;align-items:center;gap:5px}.dot{width:12px;height:12px;border-radius:3px;display:inline-block}
-.panel{width:min(420px,94vw);background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 15px;box-shadow:var(--shadow)}
-.panel h2{font-size:15px;margin:0 0 10px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;text-align:center}
-.stat strong{font-size:24px;display:block}.stat small{font-size:10px;color:var(--muted)}
-#distribution{display:flex;flex-direction:column;gap:4px;margin-top:10px}.distrow{display:flex;align-items:center;gap:7px;font-size:12px}.bar{background:#9ba3b2;color:#fff;text-align:left;padding:2px 6px;border-radius:3px;min-width:22px;font-weight:700}.bar.best{background:var(--green)}
-#shareArea{display:none;width:min(420px,94vw);text-align:center}
-#shareText{font-size:12px;line-height:1.8;white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px}
-footer{color:var(--muted);font-size:11px;text-align:center;padding:12px}
-@media(max-width:390px){.tile{font-size:25px}.key{height:42px;font-size:16px}.key.wide{font-size:11px}}
-</style>
-</head>
+:root{--bg:#f7f8fc;--panel:#fff;--text:#202333;--muted:#777d91;--line:#d9dce7;--key:#e5e7ef;--accent:#6b63d9;--green:#579b70;--yellow:#c9a33d;--gray:#777d88;--shadow:0 12px 35px #2222}
+[data-theme=dark]{--bg:#171923;--panel:#222633;--text:#f2f3f8;--muted:#a8adbd;--line:#454b5c;--key:#3b4150;--accent:#9992ff;--green:#347a50;--yellow:#a17e22;--gray:#555c69;--shadow:0 12px 35px #0005}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Noto Sans Hebrew",sans-serif;min-height:100vh;transition:background .2s,color .2s}
+header{height:62px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(16px,calc((100vw - 560px)/2));gap:12px;background:var(--panel)}
+h1{font-size:23px;margin:0;font-weight:900;letter-spacing:-.5px}.tools{display:flex;gap:7px}.iconbtn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:11px;width:38px;height:38px;font-size:18px;cursor:pointer}
+main{width:min(100% - 24px,480px);margin:16px auto 30px}.tabs{display:flex;gap:8px;justify-content:center;margin:8px 0 12px}.tab,.action{border:0;border-radius:12px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:14px}.tab{background:var(--key);color:var(--text)}.tab.active{background:var(--accent);color:white}
+#info{text-align:center;color:var(--muted);font-size:13px;margin:7px 0 12px;min-height:18px}
+#message{text-align:center;min-height:26px;font-weight:700;font-size:14px;margin:7px 0;color:var(--text)}
+#board{display:grid;gap:6px;width:min(100%,330px);margin:0 auto 17px;direction:ltr}.boardrow{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.tile{aspect-ratio:1;border:2px solid var(--line);border-radius:8px;display:grid;place-items:center;font-size:clamp(22px,7vw,32px);font-weight:900;text-transform:uppercase;transition:background .2s,border .2s;user-select:none}
+.tile.filled{border-color:var(--muted);animation:pop .12s}.tile.correct,.key.correct{background:var(--green);border-color:var(--green);color:white}.tile.present,.key.present{background:var(--yellow);border-color:var(--yellow);color:white}.tile.absent,.key.absent{background:var(--gray);border-color:var(--gray);color:white}
+.tile.flip{animation:flip .48s ease both}.boardrow.shake{animation:shake .35s}
+@keyframes pop{50%{transform:scale(1.08)}}@keyframes flip{0%{transform:rotateX(0)}45%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}@keyframes shake{20%,60%{transform:translateX(5px)}40%,80%{transform:translateX(-5px)}}
+#keyboard{display:grid;gap:7px;max-width:480px;margin:0 auto;direction:rtl}.keyrow{display:flex;justify-content:center;gap:4px}.key{font-family:inherit;border:0;border-radius:7px;background:var(--key);color:var(--text);height:52px;min-width:0;flex:1;font-size:clamp(15px,4.2vw,20px);font-weight:700;cursor:pointer;padding:0 2px;touch-action:manipulation}.key.wide{flex:1.55;font-size:12px;background:var(--accent);color:#fff}
+.actions{display:flex;gap:8px;justify-content:center;margin:14px 0}.action{background:var(--accent);color:#fff}.action.secondary{background:var(--key);color:var(--text)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0;box-shadow:var(--shadow)}.panel h2{font-size:17px;margin:0 0 12px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}.stat strong{display:block;font-size:24px}.stat small{font-size:11px;color:var(--muted)}
+.distrow{display:flex;align-items:center;gap:8px;margin:6px 0;direction:ltr}.bar{min-width:22px;background:var(--gray);color:white;text-align:right;padding:3px 7px;border-radius:4px;font-size:12px;font-weight:700}.bar.best{background:var(--green)}
+#shareArea{display:none}.sharegrid{white-space:pre-wrap;direction:ltr;text-align:center;line-height:1.55;font-size:19px;margin:10px 0}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:10px 16px 25px}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--text);width:min(90%,390px);padding:22px;box-shadow:var(--shadow)}dialog::backdrop{background:#0008}dialog h2{margin:0 0 12px}dialog p{line-height:1.7;color:var(--muted)}.close{float:left}
+@media(max-width:360px){.key{height:45px}.keyrow{gap:3px}.tools{gap:4px}.iconbtn{width:34px;height:34px}}
+</style></head>
 <body>
-<header>
- <div><h1>וורדעל 🇮🇱</h1><div class="sub">משחק ניחוש מילים בעברית</div></div>
- <div class="head-actions">
-  <button class="iconbtn" id="helpBtn" aria-label="הוראות">ⓘ</button>
-  <button class="iconbtn" id="statsBtn" aria-label="סטטיסטיקות">▥</button>
- </div>
-</header>
+<header><h1>וורדעל בעברית</h1><div class="tools"><button class="iconbtn" id="helpBtn" aria-label="הוראות" title="איך משחקים?">?</button><button class="iconbtn" id="statsBtn" aria-label="סטטיסטיקה" title="סטטיסטיקה">▥</button><button class="iconbtn" id="themeBtn" aria-label="מצב כהה" title="החלפת ערכת נושא">◐</button></div></header>
 <main>
- <div class="modebar">
-  <button class="mode active" id="dailyMode">אתגר יומי</button>
-  <button class="mode" id="practiceMode">משחק חופשי</button>
- </div>
- <div class="info" id="info">מילת היום · יש לך 6 ניסיונות לנחש מילה בת 5 אותיות</div>
- <div id="board" aria-label="לוח המשחק"></div>
- <div id="message" role="status" aria-live="polite"></div>
- <div id="keyboard" aria-label="מקלדת עברית"></div>
- <div class="legend">
-  <span><i class="dot" style="background:var(--green)"></i> במקום הנכון</span>
-  <span><i class="dot" style="background:var(--yellow)"></i> קיימת במקום אחר</span>
-  <span><i class="dot" style="background:var(--gray)"></i> לא במילה</span>
- </div>
- <div class="controls">
-  <button class="action" id="newGame">משחק חדש</button>
-  <button class="action secondary" id="erase">⌫ מחיקה</button>
-  <button class="action secondary" id="submit">בדיקת ניחוש ↵</button>
- </div>
- <section class="panel" id="statsPanel" hidden>
-  <h2>הסטטיסטיקות שלך</h2>
-  <div class="stats">
-   <div class="stat"><strong id="played">0</strong><small>משחקים</small></div>
-   <div class="stat"><strong id="winrate">0%</strong><small>אחוז הצלחה</small></div>
-   <div class="stat"><strong id="streak">0</strong><small>רצף נוכחי</small></div>
-   <div class="stat"><strong id="best">0</strong><small>רצף שיא</small></div>
-  </div>
-  <h2 style="margin-top:14px">התפלגות ניסיונות בניצחונות</h2>
-  <div id="distribution"></div>
- </section>
- <section id="shareArea">
-  <h2>תוצאת המשחק</h2>
-  <div id="shareText"></div>
-  <button class="action" id="shareBtn">העתקת תוצאה לשיתוף</button>
- </section>
-</main>
-<footer>האתגר היומי זהה לכולם בכל יום · ההתקדמות נשמרת במכשיר שלך</footer>
+<div class="tabs"><button class="tab active" id="dailyMode">אתגר יומי</button><button class="tab" id="practiceMode">משחק חופשי</button></div>
+<div id="info"></div><div id="message" role="status" aria-live="polite"></div><div id="board" aria-label="לוח המשחק"></div><div id="keyboard" aria-label="מקלדת עברית"></div>
+<div class="actions"><button class="action secondary" id="erase">⌫ מחיקה</button><button class="action" id="submit">בדיקה ↵</button><button class="action secondary" id="newGame">משחק חדש</button></div>
+<section class="panel" id="statsPanel" hidden><h2>הסטטיסטיקה שלך</h2><div class="stats"><div class="stat"><strong id="played">0</strong><small>משחקים</small></div><div class="stat"><strong id="winrate">0%</strong><small>הצלחה</small></div><div class="stat"><strong id="streak">0</strong><small>רצף נוכחי</small></div><div class="stat"><strong id="best">0</strong><small>רצף שיא</small></div></div><h2 style="margin-top:18px">ניצחונות לפי מספר ניסיונות</h2><div id="distribution"></div></section>
+<section class="panel" id="shareArea"><h2>תוצאת המשחק</h2><div id="shareText" class="sharegrid"></div><button class="action" id="shareBtn" style="width:100%">העתקת תוצאה לשיתוף</button></section>
+</main><footer>אתגר יומי זהה לכולם · ההתקדמות נשמרת במכשיר שלך</footer>
+<dialog id="helpDialog"><button class="iconbtn close" id="closeHelp" aria-label="סגירה">×</button><h2>איך משחקים?</h2><p>מנחשים מילה בת חמש אותיות בתוך שישה ניסיונות.<br><b style="color:var(--green)">🟩 ירוק</b> – אות נכונה במקום הנכון.<br><b style="color:var(--yellow)">🟨 צהוב</b> – האות קיימת במילה, אבל במקום אחר.<br>⬛ אפור – האות אינה במילה.<br><br>האתגר היומי מתחלף בכל יום. במצב משחק חופשי אפשר לשחק שוב ושוב.</p></dialog>
 <script>
-// מאגר מילים בעברית בנות חמש אותיות. אפשר להוסיף מילים למערך.
-const ANSWERS = [
-"אהבה","אדמה","אוויר","אוצר","אולם","אומץ","אורח","אחות","אחדות","אצבע",
-"ארמון","ארוחה","ארצות","ארגון","אריזה","באמת","בגדים","בובות","בחירה","ביטוח",
-"ביצה","ביתך","בלון","ברכה","ברזל","בשורה","גבינה","גדולה","גיבור","גלידה",
-"דבורה","דוגמה","דמות","דלתות","דרכים","הביתה","הגיון","הדפס","הופעה","הצלחה",
-"המשך","הרגל","השקט","זיכרון","זריחה","חברים","חבילה","חגים","חדרים","חולצה",
-"חוכמה","חופים","חיטה","חיפוש","חלום","חלונות","חמישה","חנוכה","חצאית","חרמון",
-"טבעות","טיסה","טלפון","טעות","טעמים","ילדים","ימים","ירקות","ישראל","כדור",
-"כוכב","כוכבים","כיסא","כלבים","כלכלה","כרטיס","כתיבה","לבנה","לימוד","לילה",
-"לימון","לשון","מאכל","מאמן","מבחן","מגילה","מגבת","מגדל","מדינה","מוזיקה",
-"מורה","מזלג","מחברת","מחזור","מחילה","מחשב","מחשבה","מכתב","מלאכה","מלחמה",
-"מנגינה","מסיבה","מספר","מעגל","מערכת","מפגש","מפתח","מצגת","מצווה","מקומות",
-"מרכז","משחק","משפחה","משפט","משקפיים","מתנה","מתכון","נבחר","ניצחון","ניסיון",
-"נמלים","סביבה","סיפור","סליחה","סמיכה","ספרים","עבודה","עוגה","עולם","עזרה",
-"עיניים","עירון","עמוק","עננים","עשייה","פגישה","פירות","פרחים","פרסום","פרטים",
-"צבעים","ציפור","צמחים","קבוצה","קולות","קירות","קיץ","קניות","קריאה","רכבת",
-"רעיון","רשימה","שאלה","שבוע","שולחן","שומר","שוקולד","שיחה","שירים","שכונה",
-"שמחה","שמיכה","שנייה","שקטים","תאריך","תמונה","תלמיד","תפוח","תקווה","תרגיל"
-].filter(w => [...w].length === 5);
-const KEYS=[["ק","ר","א","ט","ו","ן","ם","פ"],["ש","ד","ג","כ","ע","י","ח","ל","ך"],["ף","ז","ס","ב","ה","נ","מ","צ","ת","ץ"]];
-const MAX=6, COLS=5, STORAGE="wordleHebrewStats_v2", DAILY_START= new Date("2026-01-01T00:00:00");
-let mode="daily", answer="", row=0, col=0, finished=false, keyStates={}, guesses=[], gameDate="";
-const $=id=>document.getElementById(id);
-function dateKey(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+"use strict";
+const ANSWERS=["אהבה","אדמה","אוצר","אולם","אומץ","אורח","אחות","אחדות","אצבע","ארמון","ארוחה","ארצות","ארגון","אריזה","באמת","בגדים","בובות","בחירה","ביטוח","ביצה","ביתך","בלון","ברכה","ברזל","בשורה","גבינה","גדולה","גיבור","גלידה","דבורה","דוגמה","דמות","דלתות","דרכים","הביתה","הגיון","הדפס","הופעה","הצלחה","המשך","הרגל","השקט","זיכרון","זריחה","חברים","חבילה","חגים","חדרים","חולצה","חוכמה","חופים","חיטה","חיפוש","חלום","חלונות","חמישה","חנוכה","חצאית","חרמון","טבעות","טלפון","טעות","טעמים","ילדים","ימים","ירקות","ישראל","כדור","כוכב","כוכבים","כיסא","כלבים","כלכלה","כרטיס","כתיבה","לבנה","לימוד","לילה","לימון","לשון","מאכל","מאמן","מבחן","מגילה","מגבת","מגדל","מדינה","מוזיקה","מורה","מזלג","מחברת","מחזור","מחילה","מחשב","מחשבה","מכתב","מלאכה","מלחמה","מנגינה","מסיבה","מספר","מעגל","מערכת","מפגש","מפתח","מצגת","מצווה","מקומות","מרכז","משחק","משפחה","משפט","מתנה","מתכון","נבחר","ניצחון","ניסיון","נמלים","סביבה","סיפור","סליחה","סמיכה","ספרים","עבודה","עוגה","עולם","עזרה","עיניים","עמוק","עננים","עשייה","פגישה","פירות","פרחים","פרסום","פרטים","צבעים","ציפור","צמחים","קבוצה","קולות","קירות","קניות","קריאה","רכבת","רעיון","רשימה","שאלה","שבוע","שולחן","שומר","שוקולד","שיחה","שירים","שכונה","שמחה","שמיכה","שנייה","שקטים","תאריך","תמונה","תלמיד","תפוח","תקווה","תרגיל"].filter(w=>Array.from(w).length===5);
+const ROWS=6,COLS=5,KEYS=[["ק","ר","א","ט","ו","ן","ם","פ"],["ש","ד","ג","כ","ע","י","ח","ל","ך"],["ז","ס","ב","ה","נ","מ","צ","ת","ץ"]];
+const $=id=>document.getElementById(id),STATS_KEY="wh_stats_v3",THEME_KEY="wh_theme",DAILY_KEY="wh_daily_";
+let mode="daily",answer="",row=0,col=0,finished=false,board=[],guesses=[],keyStates={},gameKey="";
+function today(){let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function hash(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
-function dailyWord(){const days=Math.floor((new Date(new Date().toDateString())-DAILY_START)/86400000);return ANSWERS[hash("wordle-hebrew-"+days)%ANSWERS.length]}
-function loadStats(){try{return JSON.parse(localStorage.getItem(STORAGE))||{played:0,wins:0,streak:0,best:0,distribution:[0,0,0,0,0,0],lastDaily:null,solvedDates:[]}}catch{return {played:0,wins:0,streak:0,best:0,distribution:[0,0,0,0,0,0],lastDaily:null,solvedDates:[]}}}
-function saveStats(s){localStorage.setItem(STORAGE,JSON.stringify(s))}
-function buildBoard(){ $("board").innerHTML="";for(let r=0;r<MAX;r++){const line=document.createElement("div");line.className="row";for(let c=0;c<COLS;c++){const tile=document.createElement("div");tile.className="tile";tile.id=`t-${r}-${c}`;line.appendChild(tile)}$("board").appendChild(line)}}
-function makeKey(label,extra,fn){const b=document.createElement("button");b.className="key "+extra;b.textContent=label;b.type="button";b.addEventListener("click",fn);if([...label].length===1&&label!=="⌫")b.dataset.letter=label;return b}
-function buildKeyboard(){const kb=$("keyboard");kb.innerHTML="";KEYS.forEach((letters,i)=>{const line=document.createElement("div");line.className="keyrow";if(i===2)line.appendChild(makeKey("⌫","wide",erase));letters.forEach(ch=>line.appendChild(makeKey(ch,"",()=>addLetter(ch))));if(i===2)line.appendChild(makeKey("בדיקה","wide",submitGuess));kb.appendChild(line)})}
-function setMode(next){mode=next;$("dailyMode").classList.toggle("active",mode==="daily");$("practiceMode").classList.toggle("active",mode==="practice");startGame()}
-function startGame(){
- row=0;col=0;finished=false;guesses=[];keyStates={};gameDate=dateKey();answer=mode==="daily"?dailyWord():ANSWERS[Math.floor(Math.random()*ANSWERS.length)];
- buildBoard();buildKeyboard();$("message").textContent="";$("shareArea").style.display="none";
- $("info").textContent=mode==="daily"?`אתגר יומי · ${gameDate} · מילה בת 5 אותיות`:"מצב אימון · מילה אקראית בת 5 אותיות";
- if(mode==="daily"){const s=loadStats();if(s.lastDaily===gameDate){$("message").textContent="כבר שיחקת באתגר היומי של היום. אפשר לשחק במצב חופשי!";finished=true;}}
-}
-function addLetter(ch){if(finished||col>=COLS)return;const t=$(`t-${row}-${col}`);t.textContent=ch;t.classList.add("filled");col++;$("message").textContent=""}
-function erase(){if(finished||col===0)return;col--;$(`t-${row}-${col}`).textContent="";$(`t-${row}-${col}`).classList.remove("filled")}
-function evaluate(guess){const out=Array(COLS).fill("absent"),left={};[...answer].forEach((ch,i)=>{if(guess[i]===ch)out[i]="correct";else left[ch]=(left[ch]||0)+1});[...guess].forEach((ch,i)=>{if(out[i]==="correct")return;if(left[ch]>0){out[i]="present";left[ch]--}});return out}
-function submitGuess(){
- if(finished)return;if(col!==COLS){$("message").textContent="צריך למלא את כל חמש האותיות";return}
- const guess=Array.from({length:COLS},(_,i)=>$(`t-${row}-${i}`).textContent).join("");const result=evaluate(guess);
- [...guess].forEach((ch,i)=>{const t=$(`t-${row}-${i}`);t.classList.remove("filled");t.classList.add(result[i]);const old=keyStates[ch];if(old!=="correct"&&(old!=="present"||result[i]==="correct"))keyStates[ch]=result[i]});
- document.querySelectorAll(".key[data-letter]").forEach(k=>{if(keyStates[k.dataset.letter])k.classList.add(keyStates[k.dataset.letter])});
- guesses.push({word:guess,result});if(guess===answer){finishGame(true);return}
- if(row===MAX-1){finishGame(false);return}
- row++;col=0;$("message").textContent=""; 
-}
-function finishGame(won){
- finished=true;const attempts=guesses.length;$("message").textContent=won?"כל הכבוד! מצאת את המילה 🎉":`נגמרו הניסיונות. המילה הייתה: ${answer}`;
- if(mode==="daily"){const s=loadStats();if(s.lastDaily!==gameDate){s.played++;if(won){s.wins++;s.streak++;s.best=Math.max(s.best,s.streak);s.distribution[attempts-1]++}else{s.streak=0}s.lastDaily=gameDate;saveStats(s);}}
- showShare(won);renderStats();
-}
-function showShare(won){
- const emoji={correct:"🟩",present:"🟨",absent:"⬛"};const grid=guesses.map(g=>g.result.map(x=>emoji[x]).join("")).join("\n");
- const heading=mode==="daily"?`וורדעל ${gameDate}`:"וורדעל — משחק חופשי";
- const score=won?`${guesses.length}/6`:"X/6";
- const share=`${heading} ${score}\n${grid}\nשחקו גם אתם!`;
- $("shareText").textContent=share;$("shareArea").style.display="block";
-}
-function renderStats(){const s=loadStats();$("played").textContent=s.played;$("winrate").textContent=s.played?Math.round(s.wins/s.played*100)+"%":"0%";$("streak").textContent=s.streak;$("best").textContent=s.best;
- const max=Math.max(1,...s.distribution);$("distribution").innerHTML="";s.distribution.forEach((n,i)=>{const line=document.createElement("div");line.className="distrow";const label=document.createElement("span");label.textContent=i+1;label.style.width="12px";const bar=document.createElement("div");bar.className="bar"+(n===max&&n>0?" best":"");bar.style.width=Math.max(22,n/max*100)+"%";bar.textContent=n;line.append(label,bar);$("distribution").appendChild(line)})}
-$("newGame").addEventListener("click",()=>{if(mode==="daily"){setMode("practice")}else startGame()});
-$("dailyMode").addEventListener("click",()=>setMode("daily"));$("practiceMode").addEventListener("click",()=>setMode("practice"));
-$("erase").addEventListener("click",erase);$("submit").addEventListener("click",submitGuess);
-$("statsBtn").addEventListener("click",()=>{$("statsPanel").hidden=!$("statsPanel").hidden;renderStats()});
-$("helpBtn").addEventListener("click",()=>alert("איך משחקים?\n\nמנחשים מילה בת 5 אותיות בתוך 6 ניסיונות.\n🟩 אות נכונה במקום הנכון.\n🟨 האות קיימת במילה, אבל במקום אחר.\n⬛ האות אינה במילה.\n\nהאתגר היומי זהה לכל השחקנים באותו תאריך. מצב משחק חופשי מאפשר לשחק שוב ושוב."));
-$("shareBtn").addEventListener("click",async()=>{const text=$("shareText").textContent;try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);$("shareBtn").textContent="הועתק! ✓"}}catch(e){try{await navigator.clipboard.writeText(text);$("shareBtn").textContent="הועתק! ✓"}catch{$("shareBtn").textContent="לא ניתן להעתיק במכשיר זה"}}});
-document.addEventListener("keydown",e=>{if(e.key==="Backspace"){erase();return}if(e.key==="Enter"){submitGuess();return}if(/^[א-תךםןףץ]$/.test(e.key))addLetter(e.key)});
-renderStats();startGame();
-</script>
-</body>
-</html>
+function dailyAnswer(){let days=Math.floor((new Date(today())-new Date("2026-01-01"))/86400000);return ANSWERS[hash("hebrew-wordle-"+days)%ANSWERS.length]}
+function defaultStats(){return{played:0,wins:0,streak:0,best:0,distribution:[0,0,0,0,0,0],lastDaily:null}}
+function getStats(){try{return{...defaultStats(),...JSON.parse(localStorage.getItem(STATS_KEY)||"{}")}}catch{return defaultStats()}}
+function saveStats(s){localStorage.setItem(STATS_KEY,JSON.stringify(s))}
+function saveGame(){if(mode==="daily")localStorage.setItem(DAILY_KEY+gameKey,JSON.stringify({answer,row,col,finished,board,guesses,keyStates}))}
+function buildBoard(){const root=$("board");root.innerHTML="";for(let r=0;r<ROWS;r++){let line=document.createElement("div");line.className="boardrow";for(let c=0;c<COLS;c++){let tile=document.createElement("div");tile.className="tile";tile.id="tile-"+r+"-"+c;line.appendChild(tile)}root.appendChild(line)}}
+function buildKeyboard(){const root=$("keyboard");root.innerHTML="";KEYS.forEach((letters,i)=>{let line=document.createElement("div");line.className="keyrow";if(i===2)line.appendChild(makeKey("⌫","wide",erase));letters.forEach(ch=>line.appendChild(makeKey(ch,"",()=>addLetter(ch))));if(i===2)line.appendChild(makeKey("בדיקה","wide",submit));root.appendChild(line)});refreshKeys()}
+function makeKey(label,extra,fn){let b=document.createElement("button");b.type="button";b.className="key "+extra;b.textContent=label;if(label.length===1)b.dataset.letter=label;b.addEventListener("click",fn);return b}
+function renderBoard(){for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){let t=$("tile-"+r+"-"+c);let ch=board[r]?.[c]||"";t.textContent=ch;t.className="tile"+(ch?" filled":"");if(guesses[r])t.classList.add(guesses[r].result[c])}}
+function refreshKeys(){document.querySelectorAll(".key[data-letter]").forEach(k=>{k.classList.remove("correct","present","absent");if(keyStates[k.dataset.letter])k.classList.add(keyStates[k.dataset.letter])})}
+function startGame(nextMode=mode){mode=nextMode;gameKey=today();$("dailyMode").classList.toggle("active",mode==="daily");$("practiceMode").classList.toggle("active",mode==="practice");answer=mode==="daily"?dailyAnswer():ANSWERS[Math.floor(Math.random()*ANSWERS.length)];row=0;col=0;finished=false;board=Array.from({length:ROWS},()=>Array(COLS).fill(""));guesses=[];keyStates={};$("message").textContent="";$("shareArea").style.display="none";$("info").textContent=mode==="daily"?"אתגר יומי · "+gameKey+" · מילה בת 5 אותיות":"מצב אימון · מילה אקראית בת 5 אותיות";
+ if(mode==="daily"){try{let saved=JSON.parse(localStorage.getItem(DAILY_KEY+gameKey)||"null");if(saved){answer=saved.answer;row=saved.row;col=saved.col;finished=saved.finished;board=saved.board;guesses=saved.guesses;keyStates=saved.keyStates||{};if(finished){$("message").textContent="כבר השלמת את האתגר היומי. המילה הייתה: "+answer;showShare(guesses.some(g=>g.word===answer))}}else{let stats=getStats();if(stats.lastDaily===gameKey){finished=true;$("message").textContent="האתגר היומי כבר שוחק. אפשר לעבור למשחק חופשי."}}}catch{}}
+ buildBoard();renderBoard();buildKeyboard();if(finished&&guesses.length===0)$("submit").disabled=true;else $("submit").disabled=false}
+function addLetter(ch){if(finished||col>=COLS)return;board[row][col]=ch;col++;let t=$("tile-"+row+"-"+(col-1));t.textContent=ch;t.classList.add("filled");saveGame();$("message").textContent=""}
+function erase(){if(finished||col===0)return;col--;board[row][col]="";let t=$("tile-"+row+"-"+col);t.textContent="";t.className="tile";saveGame()}
+function evaluate(word){let result=Array(COLS).fill("absent"),counts={};for(let i=0;i<COLS;i++){if(word[i]===answer[i])result[i]="correct";else counts[answer[i]]=(counts[answer[i]]||0)+1}for(let i=0;i<COLS;i++){if(result[i]==="correct")continue;if(counts[word[i]]>0){result[i]="present";counts[word[i]]--}}return result}
+function submit(){if(finished)return;if(col!==COLS){invalid("צריך למלא את כל חמש האותיות");return}let word=board[row].join("");if(!ANSWERS.includes(word)){invalid("המילה לא נמצאת במאגר. נסה מילה אחרת.");return}let result=evaluate(word);guesses.push({word,result});for(let i=0;i<COLS;i++){let tile=$("tile-"+row+"-"+i);tile.classList.remove("filled");tile.classList.add("flip");setTimeout(()=>tile.classList.add(result[i]),i*90+210);let ch=word[i],old=keyStates[ch];if(old!=="correct"&&(old!=="present"||result[i]==="correct"))keyStates[ch]=result[i]}refreshKeys();let won=word===answer;let finishedRow=row;if(won||row===ROWS-1){finished=true;setTimeout(()=>finish(won),650)}else{row++;col=0;saveGame()}saveGame()}
+function invalid(msg){$("message").textContent=msg;let r=$("board").children[row];r.classList.remove("shake");void r.offsetWidth;r.classList.add("shake")}
+function finish(won){$("message").textContent=won?"כל הכבוד! מצאת את המילה 🎉":"נגמרו הניסיונות. המילה הייתה: "+answer;if(mode==="daily"){let s=getStats();if(s.lastDaily!==gameKey){s.played++;if(won){s.wins++;s.streak++;s.best=Math.max(s.best,s.streak);s.distribution[guesses.length-1]++}else s.streak=0;s.lastDaily=gameKey;saveStats(s)}}showShare(won);renderStats();saveGame()}
+function showShare(won){let icons={correct:"🟩",present:"🟨",absent:"⬛"};let text=(mode==="daily"?"וורדעל "+gameKey:"וורדעל – משחק חופשי")+" "+(won?guesses.length+"/6":"X/6")+"\n"+guesses.map(g=>g.result.map(x=>icons[x]).join("")).join("\n");$("shareText").textContent=text;$("shareArea").style.display="block"}
+function renderStats(){let s=getStats();$("played").textContent=s.played;$("winrate").textContent=s.played?Math.round(s.wins/s.played*100)+"%":"0%";$("streak").textContent=s.streak;$("best").textContent=s.best;let root=$("distribution");root.innerHTML="";let max=Math.max(1,...s.distribution);s.distribution.forEach((n,i)=>{let line=document.createElement("div");line.className="distrow";let label=document.createElement("b");label.textContent=i+1;let bar=document.createElement("div");bar.className="bar"+(n===max&&n>0?" best":"");bar.style.width=Math.max(24,n/max*100)+"%";bar.textContent=n;line.append(label,bar);root.appendChild(line)})}
+$("dailyMode").onclick=()=>startGame("daily");$("practiceMode").onclick=()=>startGame("practice");$("newGame").onclick=()=>startGame(mode==="daily"?"practice":"practice");$("erase").onclick=erase;$("submit").onclick=submit;$("statsBtn").onclick=()=>{$("statsPanel").hidden=!$("statsPanel").hidden;renderStats()};$("helpBtn").onclick=()=>$("helpDialog").showModal();$("closeHelp").onclick=()=>$("helpDialog").close();
+$("themeBtn").onclick=()=>{let next=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=next;localStorage.setItem(THEME_KEY,next);$("themeBtn").textContent=next==="dark"?"☀":"◐";document.querySelector('meta[name="theme-color"]').content=next==="dark"?"#171923":"#f7f8fc"};
+$("shareBtn").onclick=async()=>{let text=$("shareText").textContent;try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);$("shareBtn").textContent="הועתק! ✓"}}catch{try{await navigator.clipboard.writeText(text);$("shareBtn").textContent="הועתק! ✓"}catch{$("shareBtn").textContent="לא ניתן להעתיק"}}};
+document.addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==="Backspace"){erase();return}if(e.key==="Enter"){submit();return}if(/^[א-תךםןףץ]$/.test(e.key))addLetter(e.key)});
+let savedTheme=localStorage.getItem(THEME_KEY)||"light";document.documentElement.dataset.theme=savedTheme;$("themeBtn").textContent=savedTheme==="dark"?"☀":"◐";startGame("daily");renderStats();
+</script></body></html>
