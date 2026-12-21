@@ -25,6 +25,26 @@ main{width:min(100% - 24px,480px);margin:16px auto 30px}.tabs{display:flex;gap:8
 footer{text-align:center;color:var(--muted);font-size:11px;padding:10px 16px 25px}
 dialog{border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--text);width:min(90%,390px);padding:22px;box-shadow:var(--shadow)}dialog::backdrop{background:#0008}dialog h2{margin:0 0 12px}dialog p{line-height:1.7;color:var(--muted)}.close{float:left}
 @media(max-width:360px){.key{height:45px}.keyrow{gap:3px}.tools{gap:4px}.iconbtn{width:34px;height:34px}}
+
+/* Extra features */
+.extra-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.extra-actions button,.setting-row select{border:1px solid var(--line);background:var(--key);color:var(--text);border-radius:10px;padding:9px 12px;font:inherit;font-size:13px;cursor:pointer}
+#achievements{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.achievement{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;gap:8px;align-items:center;opacity:.48}
+.achievement.unlocked{opacity:1;background:color-mix(in srgb,var(--green) 12%,var(--panel));border-color:var(--green)}
+.achievement .medal{font-size:23px}
+.calendar-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.calendar-head button{border:1px solid var(--line);background:var(--key);color:var(--text);border-radius:8px;padding:5px 10px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.calendar-grid span{font-size:11px;color:var(--muted);padding:5px 0}
+.calendar-day{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;background:var(--key);font-size:12px}
+.calendar-day.win{background:var(--green);color:white}.calendar-day.loss{background:var(--gray);color:white}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.setting-row:last-child{border:0}
+body.colorblind .tile.correct,body.colorblind .key.correct{background:#1769aa!important;border-color:#1769aa!important}
+body.colorblind .tile.present,body.colorblind .key.present{background:#e69f00!important;border-color:#e69f00!important}
+body.colorblind .tile.absent,body.colorblind .key.absent{background:#666!important;border-color:#666!important}
+body.colorblind .tile.correct:after{content:"✓"}body.colorblind .tile.present:after{content:"●"}body.colorblind .tile.absent:after{content:"×"}
 </style></head>
 <body>
 <header><h1>וורדעל בעברית</h1><div class="tools"><button class="iconbtn" id="helpBtn" aria-label="הוראות" title="איך משחקים?">?</button><button class="iconbtn" id="statsBtn" aria-label="סטטיסטיקה" title="סטטיסטיקה">▥</button><button class="iconbtn" id="themeBtn" aria-label="מצב כהה" title="החלפת ערכת נושא">◐</button></div></header>
@@ -32,6 +52,15 @@ dialog{border:1px solid var(--line);border-radius:18px;background:var(--panel);c
 <div class="tabs"><button class="tab active" id="dailyMode">אתגר יומי</button><button class="tab" id="practiceMode">משחק חופשי</button></div>
 <div id="info"></div><div id="message" role="status" aria-live="polite"></div><div id="board" aria-label="לוח המשחק"></div><div id="keyboard" aria-label="מקלדת עברית"></div>
 <div class="actions"><button class="action secondary" id="erase">⌫ מחיקה</button><button class="action" id="submit">בדיקה ↵</button><button class="action secondary" id="newGame">משחק חדש</button></div>
+
+<section class="panel"><h2>הישגים 🏆</h2><div id="achievements"></div></section>
+<section class="panel"><h2>לוח שנה והיסטוריה 📅</h2><div class="calendar-head"><button id="calPrev" aria-label="חודש קודם">‹</button><b id="calTitle"></b><button id="calNext" aria-label="חודש הבא">›</button></div><div class="calendar-grid" id="calendar"></div><p id="historySummary" style="font-size:12px;color:var(--muted);margin-bottom:0">ההיסטוריה נשמרת במכשיר הזה.</p></section>
+<section class="panel"><h2>הגדרות ⚙️</h2>
+<div class="setting-row"><label for="difficulty">רמת קושי</label><select id="difficulty"><option value="easy">קלילה</option><option value="normal">רגילה</option><option value="hard">קשה – שומרים על הרמזים</option></select></div>
+<div class="setting-row"><label for="colorblind">מצב לעיוורי צבעים</label><input type="checkbox" id="colorblind"></div>
+<div class="setting-row"><label for="sound">צלילים</label><input type="checkbox" id="sound"></div>
+<p style="font-size:12px;color:var(--muted);margin-bottom:0">ההגדרות נשמרות במכשיר ומשפיעות על המשחקים הבאים.</p></section>
+<section class="panel"><h2>אתגר לחברים 🔗</h2><p style="color:var(--muted);font-size:13px;line-height:1.6">בחר מילה סודית, צור קישור ושלח לחבר. הוא ינסה לנחש את אותה המילה בשישה ניסיונות.</p><div class="extra-actions"><button class="action" id="createChallenge">יצירת אתגר ושיתוף</button></div></section>
 <section class="panel" id="statsPanel" hidden><h2>הסטטיסטיקה שלך</h2><div class="stats"><div class="stat"><strong id="played">0</strong><small>משחקים</small></div><div class="stat"><strong id="winrate">0%</strong><small>הצלחה</small></div><div class="stat"><strong id="streak">0</strong><small>רצף נוכחי</small></div><div class="stat"><strong id="best">0</strong><small>רצף שיא</small></div></div><h2 style="margin-top:18px">ניצחונות לפי מספר ניסיונות</h2><div id="distribution"></div></section>
 <section class="panel" id="shareArea"><h2>תוצאת המשחק</h2><div id="shareText" class="sharegrid"></div><button class="action" id="shareBtn" style="width:100%">העתקת תוצאה לשיתוף</button></section>
 </main><footer>אתגר יומי זהה לכולם · ההתקדמות נשמרת במכשיר שלך</footer>
@@ -69,5 +98,37 @@ $("dailyMode").onclick=()=>startGame("daily");$("practiceMode").onclick=()=>star
 $("themeBtn").onclick=()=>{let next=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=next;localStorage.setItem(THEME_KEY,next);$("themeBtn").textContent=next==="dark"?"☀":"◐";document.querySelector('meta[name="theme-color"]').content=next==="dark"?"#171923":"#f7f8fc"};
 $("shareBtn").onclick=async()=>{let text=$("shareText").textContent;try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);$("shareBtn").textContent="הועתק! ✓"}}catch{try{await navigator.clipboard.writeText(text);$("shareBtn").textContent="הועתק! ✓"}catch{$("shareBtn").textContent="לא ניתן להעתיק"}}};
 document.addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==="Backspace"){erase();return}if(e.key==="Enter"){submit();return}if(/^[א-תךםןףץ]$/.test(e.key))addLetter(e.key)});
-let savedTheme=localStorage.getItem(THEME_KEY)||"light";document.documentElement.dataset.theme=savedTheme;$("themeBtn").textContent=savedTheme==="dark"?"☀":"◐";startGame("daily");renderStats();
+
+const EXTRA_KEY="wh_extras_v1";
+const ACHIEVEMENTS=[
+{id:"first",icon:"🌱",name:"מתחילים",desc:"מסיימים משחק ראשון",ok:s=>s.played>=1},
+{id:"win",icon:"🎯",name:"פגיעה בול",desc:"ניצחון ראשון באתגר היומי",ok:s=>s.wins>=1},
+{id:"streak3",icon:"🔥",name:"רצף של 3",desc:"שלושה ניצחונות ברצף",ok:s=>s.best>=3},
+{id:"streak7",icon:"⚡",name:"שבוע של הצלחות",desc:"שבעה ניצחונות ברצף",ok:s=>s.best>=7},
+{id:"five",icon:"🧠",name:"בפחות ניסיונות",desc:"ניצחון בתוך 3 ניסיונות",ok:s=>(s.distribution||[]).slice(0,3).some(n=>n>0)},
+{id:"ten",icon:"🏅",name:"עשרה משחקים",desc:"מסיימים 10 אתגרים יומיים",ok:s=>s.played>=10}
+];
+let extraData={history:{},unlocked:[],settings:{difficulty:"normal",colorblind:false,sound:false}},calendarDate=new Date(),challengeWord=null;
+function loadExtras(){try{extraData={...extraData,...JSON.parse(localStorage.getItem(EXTRA_KEY)||"{}")};extraData.history=extraData.history||{};extraData.unlocked=extraData.unlocked||[];extraData.settings={difficulty:"normal",colorblind:false,sound:false,...(extraData.settings||{})}}catch{}}
+function saveExtras(){localStorage.setItem(EXTRA_KEY,JSON.stringify(extraData))}
+function applySettings(){document.body.classList.toggle("colorblind",!!extraData.settings.colorblind);$("difficulty").value=extraData.settings.difficulty;$("colorblind").checked=!!extraData.settings.colorblind;$("sound").checked=!!extraData.settings.sound}
+function renderAchievements(){let s=getStats();let root=$("achievements");root.innerHTML="";ACHIEVEMENTS.forEach(a=>{let yes=extraData.unlocked.includes(a.id)||a.ok(s);if(yes&&!extraData.unlocked.includes(a.id)){extraData.unlocked.push(a.id);saveExtras()}let el=document.createElement("div");el.className="achievement"+(yes?" unlocked":"");let medal=document.createElement("span");medal.className="medal";medal.textContent=a.icon;let txt=document.createElement("div");let name=document.createElement("b");name.textContent=a.name;let desc=document.createElement("div");desc.textContent=a.desc;desc.style.cssText="font-size:11px;color:var(--muted);margin-top:3px";txt.append(name,desc);el.append(medal,txt);root.append(el)})}
+function renderCalendar(){let y=calendarDate.getFullYear(),m=calendarDate.getMonth();$("calTitle").textContent=new Intl.DateTimeFormat("he-IL",{month:"long",year:"numeric"}).format(calendarDate);let root=$("calendar");root.innerHTML="";["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"].forEach(x=>{let h=document.createElement("span");h.textContent=x;root.append(h)});let first=(new Date(y,m,1).getDay()+6)%7;for(let i=0;i<first;i++){root.append(document.createElement("i"))}let count=new Date(y,m+1,0).getDate();for(let d=1;d<=count;d++){let key=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");let cell=document.createElement("div");cell.className="calendar-day";cell.textContent=d;let item=extraData.history[key];if(item)cell.classList.add(item.won?"win":"loss");cell.title=item?(item.won?"ניצחון":"לא נמצא")+(item.attempts?" · "+item.attempts+" ניסיונות":""):"לא שוחק";root.append(cell)}let total=Object.keys(extraData.history).length,wins=Object.values(extraData.history).filter(x=>x.won).length;$("historySummary").textContent="שוחקו "+total+" אתגרים יומיים · "+wins+" ניצחונות. ירוק = ניצחון, אפור = משחק ללא ניצחון."}
+function playTone(freq=520){if(!extraData.settings.sound)return;try{let ctx=new(window.AudioContext||window.webkitAudioContext)(),o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=freq;g.gain.value=.035;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.09);o.onended=()=>ctx.close()}catch{}}
+function hardRule(word){if(extraData.settings.difficulty!=="hard"||!guesses.length)return true;for(let g of guesses){for(let i=0;i<COLS;i++){if(g.result[i]==="correct"&&word[i]!==g.word[i])return false;if(g.result[i]==="present"&&!word.includes(g.word[i]))return false}}return true}
+function recordDaily(won){if(mode!=="daily")return;extraData.history[gameKey]={won,attempts:guesses.length};saveExtras();renderCalendar();renderAchievements()}
+function initExtras(){loadExtras();applySettings();renderAchievements();renderCalendar();
+$("calPrev").onclick=()=>{calendarDate.setMonth(calendarDate.getMonth()-1);renderCalendar()};$("calNext").onclick=()=>{calendarDate.setMonth(calendarDate.getMonth()+1);renderCalendar()};
+$("difficulty").onchange=e=>{extraData.settings.difficulty=e.target.value;saveExtras()};
+$("colorblind").onchange=e=>{extraData.settings.colorblind=e.target.checked;saveExtras();applySettings()};
+$("sound").onchange=e=>{extraData.settings.sound=e.target.checked;saveExtras();if(e.target.checked)playTone()};
+$("createChallenge").onclick=async()=>{let word=ANSWERS[Math.floor(Math.random()*ANSWERS.length)];let url=location.origin+location.pathname+"?challenge="+encodeURIComponent(word);let msg="הכנתי לך אתגר וורדעל בעברית! נסה לנחש את המילה: "+url;try{if(navigator.share)await navigator.share({title:"אתגר וורדעל",text:msg,url});else{await navigator.clipboard.writeText(msg);$("createChallenge").textContent="הקישור הועתק ✓"}}catch{try{await navigator.clipboard.writeText(msg);$("createChallenge").textContent="הקישור הועתק ✓"}catch{$("createChallenge").textContent="לא ניתן לשתף"}}};
+challengeWord=new URLSearchParams(location.search).get("challenge");if(challengeWord&&!ANSWERS.includes(challengeWord))challengeWord=null;
+}
+const originalSubmit=submit;
+submit=function(){if(finished)return;if(col===COLS&&!hardRule(board[row].join(""))){invalid("במצב קשה צריך לשמור על האותיות והרמזים שנחשפו.");return}let before=guesses.length;originalSubmit();if(guesses.length>before){playTone(guesses[guesses.length-1].word===answer?760:440)}};
+const originalFinish=finish;
+finish=function(won){originalFinish(won);recordDaily(won);renderAchievements();};
+
+let savedTheme=localStorage.getItem(THEME_KEY)||"light";document.documentElement.dataset.theme=savedTheme;$("themeBtn").textContent=savedTheme==="dark"?"☀":"◐";initExtras();startGame(challengeWord?"practice":"daily");if(challengeWord){answer=challengeWord;$("info").textContent="אתגר מחבר · מילה בת 5 אותיות";}renderStats();
 </script></body></html>
