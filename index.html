@@ -71,7 +71,24 @@ const ANSWERS=["אהבה","אדמה","אוצר","אולם","אומץ","אורח"
 let GUESS_WORDS=new Set(ANSWERS),dictionaryReady=false;\nconst WORDLIST_URL="https://cdn.jsdelivr.net/gh/roni5604/hebrew-words-db@main/data/by_length/05.txt";\nconst ROWS=6,COLS=5,KEYS=[["ק","ר","א","ט","ו","ן","ם","פ"],["ש","ד","ג","כ","ע","י","ח","ל","ך"],["ז","ס","ב","ה","נ","מ","צ","ת","ץ"]];
 const $=id=>document.getElementById(id),STATS_KEY="wh_stats_v3",THEME_KEY="wh_theme",DAILY_KEY="wh_daily_";
 let mode="daily",answer="",row=0,col=0,finished=false,board=[],guesses=[],keyStates={},gameKey="";
-async function loadGuessDictionary(){\n const cacheKey="wh_hebrew_words_5_v1";\n try{\n  const cached=localStorage.getItem(cacheKey);\n  if(cached){const parsed=JSON.parse(cached);if(Array.isArray(parsed)&&parsed.length>1000){GUESS_WORDS=new Set(parsed);dictionaryReady=true;return}}\n }catch{}\n try{\n  const response=await fetch(WORDLIST_URL,{cache:"force-cache"});\n  if(!response.ok)throw new Error("dictionary fetch failed");\n  const raw=await response.text();\n  const words=raw.split(/\\r?\\n/).map(w=>w.trim()).filter(w=>Array.from(w).length===5&&/^[\\u05D0-\\u05EA]+$/.test(w));\n  if(words.length<1000)throw new Error("dictionary incomplete");\n  GUESS_WORDS=new Set([...ANSWERS,...words]);dictionaryReady=true;\n  try{localStorage.setItem(cacheKey,JSON.stringify([...GUESS_WORDS]))}catch{}\n }catch(error){GUESS_WORDS=new Set(ANSWERS);dictionaryReady=true;$(\"message\").textContent="לא ניתן לטעון את המאגר המלא; כרגע זמינות רק המילים הבסיסיות."; }\n}\nfunction today(){let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+async function loadGuessDictionary(){
+ const cacheKey="wh_hebrew_words_5_v1";
+ try{
+  const cached=localStorage.getItem(cacheKey);
+  if(cached){const parsed=JSON.parse(cached);if(Array.isArray(parsed)&&parsed.length>1000){GUESS_WORDS=new Set(parsed);dictionaryReady=true;return}}
+ }catch{}
+ try{
+  const response=await fetch(WORDLIST_URL,{cache:"force-cache"});
+  if(!response.ok)throw new Error("dictionary fetch failed");
+  const raw=await response.text();
+  const words=raw.split(/\\r?\
+/).map(w=>w.trim()).filter(w=>Array.from(w).length===5&&/^[\\u05D0-\\u05EA]+$/.test(w));
+  if(words.length<1000)throw new Error("dictionary incomplete");
+  GUESS_WORDS=new Set([...ANSWERS,...words]);dictionaryReady=true;
+  try{localStorage.setItem(cacheKey,JSON.stringify([...GUESS_WORDS]))}catch{}
+ }catch(error){GUESS_WORDS=new Set(ANSWERS);dictionaryReady=true;$(\"message\").textContent="לא ניתן לטעון את המאגר המלא; כרגע זמינות רק המילים הבסיסיות."; }
+}
+function today(){let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function hash(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
 function dailyAnswer(){let days=Math.floor((new Date(today())-new Date("2026-01-01"))/86400000);return ANSWERS[hash("hebrew-wordle-"+days)%ANSWERS.length]}
 function defaultStats(){return{played:0,wins:0,streak:0,best:0,distribution:[0,0,0,0,0,0],lastDaily:null}}
