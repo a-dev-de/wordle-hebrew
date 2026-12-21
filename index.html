@@ -68,25 +68,29 @@ body.colorblind .tile.correct:after{content:"✓"}body.colorblind .tile.present:
 <script>
 "use strict";
 const ANSWERS=["אהבה","אדמה","אוצר","אולם","אומץ","אורח","אחות","אחדות","אצבע","ארמון","ארוחה","ארצות","ארגון","אריזה","באמת","בגדים","בובות","בחירה","ביטוח","ביצה","ביתך","בלון","ברכה","ברזל","בשורה","גבינה","גדולה","גיבור","גלידה","דבורה","דוגמה","דמות","דלתות","דרכים","הביתה","הגיון","הדפס","הופעה","הצלחה","המשך","הרגל","השקט","זיכרון","זריחה","חברים","חבילה","חגים","חדרים","חולצה","חוכמה","חופים","חיטה","חיפוש","חלום","חלונות","חמישה","חנוכה","חצאית","חרמון","טבעות","טלפון","טעות","טעמים","ילדים","ימים","ירקות","ישראל","כדור","כוכב","כוכבים","כיסא","כלבים","כלכלה","כרטיס","כתיבה","לבנה","לימוד","לילה","לימון","לשון","מאכל","מאמן","מבחן","מגילה","מגבת","מגדל","מדינה","מוזיקה","מורה","מזלג","מחברת","מחזור","מחילה","מחשב","מחשבה","מכתב","מלאכה","מלחמה","מנגינה","מסיבה","מספר","מעגל","מערכת","מפגש","מפתח","מצגת","מצווה","מקומות","מרכז","משחק","משפחה","משפט","מתנה","מתכון","נבחר","ניצחון","ניסיון","נמלים","סביבה","סיפור","סליחה","סמיכה","ספרים","עבודה","עוגה","עולם","עזרה","עיניים","עמוק","עננים","עשייה","פגישה","פירות","פרחים","פרסום","פרטים","צבעים","ציפור","צמחים","קבוצה","קולות","קירות","קניות","קריאה","רכבת","רעיון","רשימה","שאלה","שבוע","שולחן","שומר","שוקולד","שיחה","שירים","שכונה","שמחה","שמיכה","שנייה","שקטים","תאריך","תמונה","תלמיד","תפוח","תקווה","תרגיל"].filter(w=>Array.from(w).length===5);
-let GUESS_WORDS=new Set(ANSWERS),dictionaryReady=false;\nconst WORDLIST_URL="https://cdn.jsdelivr.net/gh/roni5604/hebrew-words-db@main/data/by_length/05.txt";\nconst ROWS=6,COLS=5,KEYS=[["ק","ר","א","ט","ו","ן","ם","פ"],["ש","ד","ג","כ","ע","י","ח","ל","ך"],["ז","ס","ב","ה","נ","מ","צ","ת","ץ"]];
+let GUESS_WORDS=new Set(ANSWERS),dictionaryReady=false;
+const WORDLIST_URL="https://cdn.jsdelivr.net/gh/roni5604/hebrew-words-db@main/data/by_length/05.txt";
+const ROWS=6,COLS=5,KEYS=[["ק","ר","א","ט","ו","ן","ם","פ"],["ש","ד","ג","כ","ע","י","ח","ל","ך"],["ז","ס","ב","ה","נ","מ","צ","ת","ץ"]];
 const $=id=>document.getElementById(id),STATS_KEY="wh_stats_v3",THEME_KEY="wh_theme",DAILY_KEY="wh_daily_";
 let mode="daily",answer="",row=0,col=0,finished=false,board=[],guesses=[],keyStates={},gameKey="";
 async function loadGuessDictionary(){
  const cacheKey="wh_hebrew_words_5_v1";
  try{
   const cached=localStorage.getItem(cacheKey);
-  if(cached){const parsed=JSON.parse(cached);if(Array.isArray(parsed)&&parsed.length>1000){GUESS_WORDS=new Set(parsed);dictionaryReady=true;return}}
+  if(cached){const parsed=JSON.parse(cached);if(Array.isArray(parsed)&&parsed.length>1000){GUESS_WORDS=new Set(parsed);dictionaryReady=true;return;}}
  }catch{}
  try{
   const response=await fetch(WORDLIST_URL,{cache:"force-cache"});
   if(!response.ok)throw new Error("dictionary fetch failed");
   const raw=await response.text();
-  const words=raw.split(/\\r?\
-/).map(w=>w.trim()).filter(w=>Array.from(w).length===5&&/^[\\u05D0-\\u05EA]+$/.test(w));
+  const words=raw.split(String.fromCharCode(10)).map(w=>w.trim()).filter(w=>Array.from(w).length===5&&/^[\u05D0-\u05EA]+$/.test(w));
   if(words.length<1000)throw new Error("dictionary incomplete");
   GUESS_WORDS=new Set([...ANSWERS,...words]);dictionaryReady=true;
-  try{localStorage.setItem(cacheKey,JSON.stringify([...GUESS_WORDS]))}catch{}
- }catch(error){GUESS_WORDS=new Set(ANSWERS);dictionaryReady=true;$(\"message\").textContent="לא ניתן לטעון את המאגר המלא; כרגע זמינות רק המילים הבסיסיות."; }
+  try{localStorage.setItem(cacheKey,JSON.stringify([...GUESS_WORDS]));}catch{}
+ }catch(error){
+  GUESS_WORDS=new Set(ANSWERS);dictionaryReady=true;
+  $("message").textContent="לא ניתן לטעון את המאגר המלא; כרגע זמינות רק המילים הבסיסיות.";
+ }
 }
 function today(){let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function hash(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
